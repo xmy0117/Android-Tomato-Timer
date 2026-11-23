@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">番茄专注</string>
+    <string name="notif_channel_timer">专注计时</string>
+    <string name="notif_channel_alarm">学习闹钟</string>
+    <string name="guard_service_label">番茄专注 · 白名单守护</string>
+    <string name="guard_service_desc">专注计时期间检测当前打开的应用，不在白名单内的应用会被立即退回桌面，帮助你抵挡手机干扰。本服务仅读取前台应用的包名，不读取任何屏幕内容。</string>
+</resources>
