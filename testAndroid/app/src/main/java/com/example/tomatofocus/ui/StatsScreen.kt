@@ -46,14 +46,15 @@ import java.util.Locale
 fun StatsScreen(modifier: Modifier = Modifier) {
     val engineState by PomodoroEngine.state.collectAsState()
 
-    val sessions = remember(engineState.version) { Store.sessions }
+    val revision by Store.revision.collectAsState()
+    val sessions = remember(engineState.version, revision) { Store.sessions }
     val todaySessions = sessions.filter { dayKeyOf(it.timestamp) == todayKey() }
     val todayMin = todaySessions.sumOf { it.minutes }
     val weekAgo = System.currentTimeMillis() - 7L * 24 * 3600 * 1000
     val weekMin = sessions.filter { it.timestamp >= weekAgo }.sumOf { it.minutes }
     val totalMin = sessions.sumOf { it.minutes }
 
-    val weekData = remember(engineState.version) {
+    val weekData = remember(engineState.version, revision) {
         val cal = Calendar.getInstance()
         (6 downTo 0).map { i ->
             cal.timeInMillis = System.currentTimeMillis()
@@ -87,13 +88,13 @@ fun StatsScreen(modifier: Modifier = Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             StatCard("今日专注", "$todayMin", "分钟", Modifier.weight(1f))
             StatCard("近 7 天", "$weekMin", "分钟", Modifier.weight(1f))
-            StatCard("累计专注", formatHours(totalMin), "", Modifier.weight(1f))
+            StatCard("累计专注", "$totalMin", "分钟", Modifier.weight(1f))
         }
         Spacer(Modifier.height(12.dp))
 
-        Card(
-            Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        CalmCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 20.dp
         ) {
             Column(Modifier.padding(16.dp)) {
                 Row(
@@ -110,9 +111,9 @@ fun StatsScreen(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(12.dp))
 
-        Card(
-            Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        CalmCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 20.dp
         ) {
             Column(Modifier.padding(16.dp)) {
                 Row(
@@ -159,9 +160,9 @@ fun StatsScreen(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(12.dp))
 
-        Card(
-            Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        CalmCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 20.dp
         ) {
             Column(Modifier.padding(16.dp)) {
                 Text("最近记录", fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -199,27 +200,34 @@ fun StatsScreen(modifier: Modifier = Modifier) {
 
 @Composable
 private fun StatCard(title: String, value: String, unit: String, modifier: Modifier = Modifier) {
-    Card(
-        modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    CalmCard(
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        cornerRadius = 20.dp
     ) {
-        Column(Modifier.padding(vertical = 14.dp, horizontal = 8.dp).fillMaxWidth()) {
+        Column(Modifier.padding(vertical = 14.dp, horizontal = 12.dp).fillMaxWidth()) {
             Text(
                 title,
                 fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
+                maxLines = 1
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     value,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1
                 )
                 if (unit.isNotEmpty()) {
-                    Spacer(Modifier.padding(start = 3.dp))
-                    Text(" $unit", fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(
+                        unit,
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(start = 3.dp, bottom = 2.dp)
+                    )
                 }
             }
         }
@@ -280,6 +288,3 @@ fun BarChart(data: List<Pair<String, Int>>, modifier: Modifier = Modifier) {
         }
     }
 }
-
-private fun formatHours(min: Int): String =
-    if (min >= 60) "${min / 60}h${if (min % 60 > 0) "${min % 60}m" else ""}" else "${min}m"

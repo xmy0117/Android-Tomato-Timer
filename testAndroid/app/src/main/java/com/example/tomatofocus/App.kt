@@ -16,9 +16,9 @@ class App : Application() {
         super.onCreate()
         App.appContext = this
         createChannels()
-        // 恢复登录会话（若之前登录过则自动加载该用户数据）
+        // 恢复登录会话
         AuthManager.restoreSession()
-        // 番茄结束时响铃 + 震动（由计时引擎回调触发）
+        // 番茄结束时响铃 + 震动
         PomodoroEngine.addListener { finished, _ ->
             if (AuthManager.isLoggedIn && Store.ringOn) AlarmPlayer.play(this)
         }
@@ -49,7 +49,7 @@ class App : Application() {
         const val CH_TIMER = "timer"
         const val CH_ALARM = "alarm"
         lateinit var appContext: Application
-        /** 本应用界面是否可见（由 MainActivity 生命周期维护），锁屏据此放行自己 */
+        /** 应用界面是否可见*/
         @Volatile
         var appVisible: Boolean = false
     }

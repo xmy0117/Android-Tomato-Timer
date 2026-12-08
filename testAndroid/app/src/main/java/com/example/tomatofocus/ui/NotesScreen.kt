@@ -31,14 +31,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -95,28 +96,8 @@ fun NotesScreen(modifier: Modifier = Modifier) {
     var notes by remember { mutableStateOf(Store.notes) }
     var editing by remember { mutableStateOf<Note?>(null) }
     var showEditor by remember { mutableStateOf(false) }
-    // 毛毡绒面的颗粒噪点：预渲染贴图平铺，避免每帧画数万个小圆点
-    val grainBrush = rememberGrainBrush(seed = 7)
 
     Box(modifier.fillMaxSize()) {
-        // 白色毛毡板：奶白绒面 + 顶部实木边框 + 毛绒颗粒
-        Canvas(Modifier.fillMaxSize()) {
-            drawRect(
-                brush = Brush.verticalGradient(
-                    0f to Color(0xFFFFFFFF),
-                    1f to Color(0xFFF6F5F1)
-                )
-            )
-            drawRect(brush = grainBrush)
-            // 顶部实木边框
-            drawRect(color = Color(0xFFC9A87C), size = Size(size.width, 14f))
-            drawRect(
-                color = Color(0xFF9C7A50).copy(alpha = 0.45f),
-                topLeft = Offset(0f, 14f),
-                size = Size(size.width, 2f)
-            )
-        }
-
         Column(Modifier.fillMaxSize()) {
             // 页头
             Row(
@@ -130,13 +111,13 @@ fun NotesScreen(modifier: Modifier = Modifier) {
                         "我的毛毡板",
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF2B211C)
+                        color = Calm.Ink
                     )
                     Text(
                         if (notes.isEmpty()) "把今天的灵感和任务钉在上面"
                         else "已钉 ${notes.size} 张便利签 · 点一下可编辑",
-                        fontSize = 12.sp,
-                        color = Color(0xFF6B5B50).copy(alpha = 0.85f)
+                        fontSize = 13.sp,
+                        color = Calm.Muted
                     )
                 }
             }
@@ -186,7 +167,7 @@ fun NotesScreen(modifier: Modifier = Modifier) {
         FloatingActionButton(
             onClick = { editing = null; showEditor = true },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            containerColor = Color(0xFFC23B22),
+            containerColor = Calm.Tomato,
             contentColor = Color.White
         ) {
             Icon(Icons.Filled.Add, contentDescription = "新建便利签")
@@ -376,116 +357,124 @@ private fun NoteEditor(
         }
     }
 
-    AlertDialog(
+    CalmDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (note == null) "钉一张新便利签" else "编辑便利签") },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    label = { Text("标题") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+        title = if (note == null) "钉一张新便利签" else "编辑便利签",
+        confirmText = "保存",
+        onConfirm = {
+            onSave(
+                Note(
+                    id = note?.id ?: System.currentTimeMillis(),
+                    title = title.trim(),
+                    content = content.trim(),
+                    colorIndex = colorIdx,
+                    updatedAt = System.currentTimeMillis(),
+                    imageUri = imageUri,
+                    imageHeightDp = imageHeight.toInt()
                 )
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = content,
-                    onValueChange = { content = it },
-                    label = { Text("内容") },
-                    minLines = 4,
-                    maxLines = 8,
-                    modifier = Modifier.fillMaxWidth()
+            )
+        }
+    ) {
+        CalmTextField(
+            value = title,
+            onValueChange = { title = it },
+            label = "标题"
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = content,
+            onValueChange = { content = it },
+            label = { Text("内容") },
+            minLines = 4,
+            maxLines = 8,
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Calm.Tomato,
+                unfocusedBorderColor = Calm.CardBorder,
+                focusedContainerColor = Calm.CreamSurface,
+                unfocusedContainerColor = Calm.CreamSurface,
+                focusedLabelColor = Calm.Tomato,
+                unfocusedLabelColor = Calm.Muted,
+                focusedTextColor = Calm.Ink,
+                unfocusedTextColor = Calm.Ink,
+                focusedPlaceholderColor = Calm.Muted,
+                unfocusedPlaceholderColor = Calm.Muted,
+                cursorColor = Calm.Tomato
+            )
+        )
+        Spacer(Modifier.height(14.dp))
+        Text("颜色", fontSize = 13.sp, color = Calm.Muted)
+        Spacer(Modifier.height(8.dp))
+        Row {
+            NoteColors.forEachIndexed { i, c ->
+                Box(
+                    Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(c)
+                        .border(
+                            width = if (i == colorIdx) 3.dp else 1.dp,
+                            color = if (i == colorIdx) Calm.Tomato else Calm.CardBorder,
+                            shape = CircleShape
+                        )
+                        .clickable { colorIdx = i }
                 )
-                Spacer(Modifier.height(14.dp))
-                Text("颜色", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
-                Row {
-                    NoteColors.forEachIndexed { i, c ->
-                        Box(
-                            Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .background(c)
-                                .border(
-                                    width = if (i == colorIdx) 3.dp else 1.dp,
-                                    color = if (i == colorIdx) MaterialTheme.colorScheme.primary
-                                    else Color.Gray.copy(alpha = 0.4f),
-                                    shape = CircleShape
-                                )
-                                .clickable { colorIdx = i }
-                        )
-                        if (i != NoteColors.lastIndex) Spacer(Modifier.size(8.dp))
-                    }
-                }
-
-                Spacer(Modifier.height(14.dp))
-                Text("配图", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
-                val preview = rememberNoteImage(imageUri, 256)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (preview != null) {
-                        Image(
-                            bitmap = preview,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(RoundedCornerShape(6.dp)),
-                            contentScale = ContentScale.Crop
-                        )
-                        Spacer(Modifier.width(10.dp))
-                    }
-                    TextButton(onClick = { imagePicker.launch(arrayOf("image/*")) }) {
-                        Text(if (preview == null) "＋ 添加图片" else "更换图片")
-                    }
-                    if (preview != null) {
-                        TextButton(onClick = { imageUri = "" }) { Text("移除") }
-                    }
-                }
-                if (preview != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "图片大小",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Slider(
-                            value = imageHeight,
-                            onValueChange = { imageHeight = it },
-                            valueRange = 48f..220f,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 10.dp)
-                        )
-                        Text("${imageHeight.toInt()}", fontSize = 12.sp)
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onSave(
-                    Note(
-                        id = note?.id ?: System.currentTimeMillis(),
-                        title = title.trim(),
-                        content = content.trim(),
-                        colorIndex = colorIdx,
-                        updatedAt = System.currentTimeMillis(),
-                        imageUri = imageUri,
-                        imageHeightDp = imageHeight.toInt()
-                    )
-                )
-            }) { Text("保存") }
-        },
-        dismissButton = {
-            Row {
-                if (onDelete != null) {
-                    TextButton(onClick = onDelete) {
-                        Text("删除", color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-                TextButton(onClick = onDismiss) { Text("取消") }
+                if (i != NoteColors.lastIndex) Spacer(Modifier.size(8.dp))
             }
         }
-    )
+
+        Spacer(Modifier.height(14.dp))
+        Text("配图", fontSize = 13.sp, color = Calm.Muted)
+        Spacer(Modifier.height(8.dp))
+        val preview = rememberNoteImage(imageUri, 256)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (preview != null) {
+                Image(
+                    bitmap = preview,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(RoundedCornerShape(6.dp)),
+                    contentScale = ContentScale.Crop
+                )
+                Spacer(Modifier.width(10.dp))
+            }
+            TextButton(
+                onClick = { imagePicker.launch(arrayOf("image/*")) },
+                colors = ButtonDefaults.textButtonColors(contentColor = Calm.Tomato)
+            ) {
+                Text(if (preview == null) "＋ 添加图片" else "更换图片")
+            }
+            if (preview != null) {
+                TextButton(
+                    onClick = { imageUri = "" },
+                    colors = ButtonDefaults.textButtonColors(contentColor = Calm.Muted)
+                ) { Text("移除") }
+            }
+        }
+        if (preview != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("图片大小", fontSize = 12.sp, color = Calm.Muted)
+                Slider(
+                    value = imageHeight,
+                    onValueChange = { imageHeight = it },
+                    valueRange = 48f..220f,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 10.dp),
+                    colors = SliderDefaults.colors(
+                        thumbColor = Calm.Tomato,
+                        activeTrackColor = Calm.Tomato,
+                        inactiveTrackColor = Calm.CardBorder
+                    )
+                )
+                Text("${imageHeight.toInt()}", fontSize = 12.sp, color = Calm.Ink)
+            }
+        }
+        if (onDelete != null) {
+            Spacer(Modifier.height(8.dp))
+            CalmTextButton("删除", onClick = onDelete, modifier = Modifier.fillMaxWidth())
+        }
+    }
 }

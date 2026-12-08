@@ -92,9 +92,10 @@ fun ProfileScreen(
     ) {
         Text("我的", fontSize = 22.sp, fontWeight = FontWeight.Bold)
 
-        Card(
-            Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        CalmCard(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            cornerRadius = 24.dp
         ) {
             Column(Modifier.padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -112,22 +113,22 @@ fun ProfileScreen(
             }
         }
 
-        Card(
-            Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        CalmCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 20.dp
         ) {
             Column(Modifier.padding(16.dp)) {
                 Text("数据概览", fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
                 StatRow("今日完成番茄", "${todaySessions.size} 个")
-                StatRow("累计专注时长", "${totalMin / 60}小时${totalMin % 60}分")
+                StatRow("累计专注时长", "${totalMin / 60} 小时 ${totalMin % 60} 分")
                 StatRow("累计被拦截", "$totalBlocks 次")
             }
         }
 
-        Card(
-            Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        CalmCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 20.dp
         ) {
             Row(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
@@ -138,7 +139,7 @@ fun ProfileScreen(
                 Column(Modifier.weight(1f)) {
                     Text("界面背景", fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        if (bgUri.isNullOrBlank()) "默认奶油纸感背景" else "已使用自定义图片",
+                        if (bgUri.isNullOrBlank()) "默认玻璃质感背景" else "已使用自定义图片",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -36,8 +36,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -95,7 +97,8 @@ fun TimerScreen(modifier: Modifier = Modifier) {
     var showSettings by remember { mutableStateOf(false) }
     var showGuardTip by remember { mutableStateOf(false) }
     var showClock by rememberSaveable { mutableStateOf(false) }
-    val todaySessions = remember(state.version) {
+    val revision by Store.revision.collectAsState()
+    val todaySessions = remember(state.version, revision) {
         Store.sessions.filter { dayKeyOf(it.timestamp) == todayKey() }
     }
     val todayMin = todaySessions.sumOf { it.minutes }
@@ -115,98 +118,111 @@ fun TimerScreen(modifier: Modifier = Modifier) {
             .padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(8.dp))
+        // 顶部：衬线问候 + 统计药丸 + 圆角操作图标
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primaryContainer
-            ) {
+            Column {
                 Text(
-                    "今日 ${todaySessions.size} 个番茄 · $todayMin 分钟",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    "慢一点，也没关系",
+                    style = CalmSerifItalic,
+                    fontSize = 15.sp
+                )
+                Spacer(Modifier.height(4.dp))
+                CalmPill(
+                    text = "今日 ${todaySessions.size} 个番茄 · $todayMin 分钟",
+                    container = Calm.SageSoft,
+                    content = Calm.Ink,
+                    borderColor = Color.Transparent
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { showClock = true }) {
-                    Icon(Icons.Outlined.Fullscreen, contentDescription = "全屏时钟")
-                }
-                IconButton(onClick = { showSettings = true }) {
-                    Icon(Icons.Outlined.Settings, contentDescription = "设置")
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                CalmIconButton(Icons.Outlined.Fullscreen, "全屏时钟") { showClock = true }
+                CalmIconButton(Icons.Outlined.Settings, "设置") { showSettings = true }
             }
         }
 
         // 守护生效提示：只在专注计时且白名单启用时显示
         if (Store.guardEnabled && state.running && state.type == SessionType.FOCUS) {
-            Spacer(Modifier.height(8.dp))
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer
-            ) {
-                Text(
-                    "白名单守护生效中，其他应用会被拦截",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            }
-        }
-
-        Spacer(Modifier.height(14.dp))
-
-        Box(contentAlignment = Alignment.Center) {
-            TimerRing(
-                progress = state.progress,
-                accent = accent,
-                track = MaterialTheme.colorScheme.surfaceVariant
+            Spacer(Modifier.height(12.dp))
+            CalmPill(
+                text = "白名单守护生效中，其他应用会被拦截",
+                container = Calm.TomatoSoft,
+                content = Calm.TomatoDeep,
+                borderColor = Color.Transparent
             )
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    state.type.label,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = legibleText
-                )
-                Text(
-                    TimerService.fmt(state.remainingSec),
-                    fontSize = 64.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 2.sp,
-                    color = accent,
-                    style = legibleText
-                )
-                Text(
-                    when {
-                        state.running && isFocus -> "保持专注"
-                        state.running -> "放松一下"
-                        state.remainingSec == state.totalSec -> "点击开始"
-                        else -> "已暂停"
-                    },
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = legibleText
-                )
+        }
+
+        Spacer(Modifier.height(18.dp))
+
+        // 计时舞台：玻璃卡片承托圆环与时间，透出背景柔和色块
+        CalmCard(
+            modifier = Modifier.fillMaxWidth(),
+            color = Calm.Card,
+            cornerRadius = 32.dp,
+            shadowElevation = 14.dp
+        ) {
+            Column(
+                modifier = Modifier.padding(vertical = 36.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    TimerRing(
+                        progress = state.progress,
+                        accent = accent,
+                        track = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            state.type.label,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            letterSpacing = 3.sp,
+                            color = Calm.Muted
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            TimerService.fmt(state.remainingSec),
+                            fontSize = 60.sp,
+                            fontWeight = FontWeight.Light,
+                            letterSpacing = 3.sp,
+                            color = accent,
+                            style = legibleText
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            when {
+                                state.running && isFocus -> "保持专注"
+                                state.running -> "放松一下"
+                                state.remainingSec == state.totalSec -> "点击开始"
+                                else -> "已暂停"
+                            },
+                            style = CalmSerifItalic,
+                            fontSize = 16.sp
+                        )
+                    }
+                }
             }
         }
 
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(30.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             FilledTonalIconButton(
                 onClick = { PomodoroEngine.reset() },
-                modifier = Modifier.size(56.dp)
+                modifier = Modifier.size(58.dp),
+                shape = RoundedCornerShape(20.dp),
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = Calm.CreamSurface,
+                    contentColor = Calm.Muted
+                )
             ) {
                 Icon(Icons.Filled.Replay, contentDescription = "重置")
             }
-            Spacer(Modifier.size(30.dp))
+            Spacer(Modifier.size(28.dp))
             FilledIconButton(
                 onClick = {
                     if (!state.running && isFocus && Store.guardEnabled &&
@@ -217,7 +233,8 @@ fun TimerScreen(modifier: Modifier = Modifier) {
                         PomodoroEngine.toggle()
                     }
                 },
-                modifier = Modifier.size(92.dp),
+                modifier = Modifier.size(96.dp),
+                shape = RoundedCornerShape(32.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = accent,
                     contentColor = accentContent
@@ -226,32 +243,37 @@ fun TimerScreen(modifier: Modifier = Modifier) {
                 Icon(
                     if (state.running) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                     contentDescription = if (state.running) "暂停" else "开始",
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(42.dp)
                 )
             }
-            Spacer(Modifier.size(30.dp))
+            Spacer(Modifier.size(28.dp))
             FilledTonalIconButton(
                 onClick = { PomodoroEngine.skip() },
-                modifier = Modifier.size(56.dp)
+                modifier = Modifier.size(58.dp),
+                shape = RoundedCornerShape(20.dp),
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = Calm.CreamSurface,
+                    contentColor = Calm.Muted
+                )
             ) {
                 Icon(Icons.Filled.SkipNext, contentDescription = "跳过")
             }
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(22.dp))
         Text(
             nextHint(state),
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = CalmSerifItalic,
+            fontSize = 14.sp,
             textAlign = TextAlign.Center,
-            style = legibleText
+            modifier = Modifier.padding(horizontal = 16.dp)
         )
+        Spacer(Modifier.height(4.dp))
         Text(
             "完成 4 个番茄自动进入长休息",
             fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-            style = legibleText
+            color = Calm.Muted,
+            textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(24.dp))
     }
@@ -340,31 +362,40 @@ private fun DurationSettingsDialog(onClose: () -> Unit) {
     var long by remember { mutableFloatStateOf(Store.longMin.toFloat()) }
     var ring by remember { mutableStateOf(Store.ringOn) }
 
-    AlertDialog(
+    CalmDialog(
         onDismissRequest = onClose,
-        title = { Text("时长设置") },
-        text = {
-            Column {
-                SliderRow("专注", focus, 10f..90f, 5) { focus = it }
-                SliderRow("短休息", short, 1f..30f, 1) { short = it }
-                SliderRow("长休息", long, 5f..45f, 1) { long = it }
-                Spacer(Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("结束时响铃提醒", modifier = Modifier.weight(1f), fontSize = 15.sp)
-                    Switch(checked = ring, onCheckedChange = { ring = it })
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                Store.setDurations(focus.roundToInt(), short.roundToInt(), long.roundToInt())
-                Store.ringOn = ring
-                PomodoroEngine.applySettings()
-                onClose()
-            }) { Text("保存") }
-        },
-        dismissButton = { TextButton(onClick = onClose) { Text("取消") } }
-    )
+        title = "时长设置",
+        confirmText = "保存",
+        onConfirm = {
+            Store.setDurations(focus.roundToInt(), short.roundToInt(), long.roundToInt())
+            Store.ringOn = ring
+            PomodoroEngine.applySettings()
+            onClose()
+        }
+    ) {
+        SliderRow("专注", focus, 10f..90f, 5) { focus = it }
+        SliderRow("短休息", short, 1f..30f, 1) { short = it }
+        SliderRow("长休息", long, 5f..45f, 1) { long = it }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "结束时响铃提醒",
+                modifier = Modifier.weight(1f),
+                fontSize = 15.sp,
+                color = Calm.Ink
+            )
+            Switch(
+                checked = ring,
+                onCheckedChange = { ring = it },
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = Calm.CreamSurface,
+                    checkedTrackColor = Calm.Tomato,
+                    uncheckedThumbColor = Calm.Muted,
+                    uncheckedTrackColor = Calm.CardBorder
+                )
+            )
+        }
+    }
 }
 
 @Composable
@@ -381,14 +412,19 @@ private fun SliderRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(label, fontSize = 15.sp)
-            Text("${value.roundToInt()} 分钟", fontSize = 15.sp, color = MaterialTheme.colorScheme.primary)
+            Text(label, fontSize = 15.sp, color = Calm.Ink)
+            Text("${value.roundToInt()} 分钟", fontSize = 15.sp, color = Calm.Tomato)
         }
         Slider(
             value = value,
             onValueChange = onChange,
             valueRange = range,
-            steps = steps
+            steps = steps,
+            colors = SliderDefaults.colors(
+                thumbColor = Calm.Tomato,
+                activeTrackColor = Calm.Tomato,
+                inactiveTrackColor = Calm.CardBorder
+            )
         )
     }
 }

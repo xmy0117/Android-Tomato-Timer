@@ -101,15 +101,13 @@ fun GuardScreen(modifier: Modifier = Modifier) {
             }
 
             item {
-                Card(
-                    Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (active) MaterialTheme.colorScheme.secondaryContainer
-                        else MaterialTheme.colorScheme.surface
-                    )
+                CalmCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = if (active) MaterialTheme.colorScheme.secondaryContainer else Calm.Card,
+                    cornerRadius = 20.dp
                 ) {
-                    Column(Modifier.padding(14.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.Top) {
                             Text(if (active) "🛡" else "⏸", fontSize = 20.sp)
                             Spacer(Modifier.size(8.dp))
                             Column(Modifier.weight(1f)) {
@@ -125,7 +123,14 @@ fun GuardScreen(modifier: Modifier = Modifier) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            TextButton(onClick = { refreshTick++ }) { Text("刷新") }
+                            Text(
+                                "刷新",
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .clickable { refreshTick++ }
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
                         }
                         if (!serviceOn) {
                             Spacer(Modifier.height(10.dp))
@@ -137,8 +142,9 @@ fun GuardScreen(modifier: Modifier = Modifier) {
                             ) { Text("去开启守护权限") }
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "在系统「无障碍 / 已下载的应用」中找到「番茄专注 · 白名单守护」并打开（安装新版本后系统可能会自动关闭，需要重新打开）",
+                                "在系统「无障碍 → 已下载的应用」中找到「番茄专注 · 白名单守护」并打开（升级后可能被自动关闭，需重新打开）",
                                 fontSize = 11.sp,
+                                lineHeight = 16.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         } else {
@@ -146,6 +152,7 @@ fun GuardScreen(modifier: Modifier = Modifier) {
                             Text(
                                 "专注开始后手机会锁在专注页，白名单应用可在锁屏里直接点开；若跳不回番茄页，请允许本应用「后台弹出界面」",
                                 fontSize = 11.sp,
+                                lineHeight = 16.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             TextButton(onClick = {
@@ -157,9 +164,9 @@ fun GuardScreen(modifier: Modifier = Modifier) {
             }
 
             item {
-                Card(
-                    Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                CalmCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = 20.dp
                 ) {
                     Row(
                         Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -194,9 +201,9 @@ fun GuardScreen(modifier: Modifier = Modifier) {
 
             if (entries.isEmpty()) {
                 item {
-                    Card(
-                        Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    CalmCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        cornerRadius = 20.dp
                     ) {
                         Column(
                             Modifier.fillMaxWidth().padding(vertical = 26.dp),
@@ -215,9 +222,9 @@ fun GuardScreen(modifier: Modifier = Modifier) {
                 }
             } else {
                 items(entries, key = { it.pkg }) { entry ->
-                    Card(
-                        Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    CalmCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        cornerRadius = 20.dp
                     ) {
                         Row(
                             Modifier.padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),

@@ -172,10 +172,15 @@ object Store {
     val sessions: List<FocusSession>
         get() { ensureLoaded(); synchronized(lock) { return _sessions.toList() } }
 
+    /** 专注记录版本号：每次新增记录 +1，用于驱动统计界面刷新 */
+    private val _revision = MutableStateFlow(0)
+    val revision: StateFlow<Int> = _revision
+
     fun addFocusSession(minutes: Int) {
         ensureLoaded()
         synchronized(lock) { _sessions.add(FocusSession(System.currentTimeMillis(), minutes)) }
         save("sessions") { JSONArray().also { arr -> _sessions.forEach { arr.put(it.toJson()) } } }
+        _revision.value = _revision.value + 1
     }
 
     // ---------- 便利签 ----------

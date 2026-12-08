@@ -14,20 +14,20 @@ val LeafGreen = Color(0xFF55724F)
 
 private val LightColors = lightColorScheme(
     primary = TomatoRed,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFF6E2DC),
-    onPrimaryContainer = Color(0xFF5D1A0E),
+    onPrimary = Color(0xFFFBF6EC),
+    primaryContainer = Color(0xFFEADFD0),
+    onPrimaryContainer = Color(0xFF1E1A15),
     secondary = LeafGreen,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE6EBDF),
-    onSecondaryContainer = Color(0xFF1E2B1A),
-    background = Color(0xFFFAF7F4),
-    onBackground = Color(0xFF1F1B19),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1F1B19),
-    surfaceVariant = Color(0xFFEFEAE6),
-    onSurfaceVariant = Color(0xFF6B6360),
-    outline = Color(0xFFB8AFA9)
+    onSecondary = Color(0xFFFBF6EC),
+    secondaryContainer = Color(0xFFE1E2D3),
+    onSecondaryContainer = Color(0xFF1E1A15),
+    background = Color(0xFFF1EBDD),
+    onBackground = Color(0xFF1E1A15),
+    surface = Color(0xFFF7F2E8),
+    onSurface = Color(0xFF1E1A15),
+    surfaceVariant = Color(0xFFE7DECC),
+    onSurfaceVariant = Color(0xFF6F6557),
+    outline = Color(0xFFC8BCA6)
 )
 
 private val DarkColors = darkColorScheme(

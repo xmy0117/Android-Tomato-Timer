@@ -12,7 +12,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
@@ -24,9 +30,12 @@ import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,8 +46,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.palette.graphics.Palette
@@ -51,11 +62,13 @@ import com.example.tomatofocus.ui.AlarmScreen
 import com.example.tomatofocus.ui.AuthScreen
 import com.example.tomatofocus.ui.GuardScreen
 import com.example.tomatofocus.ui.NotesScreen
-import com.example.tomatofocus.ui.PaperBackdrop
+import com.example.tomatofocus.ui.Calm
+import com.example.tomatofocus.ui.CalmAppBackdrop
 import com.example.tomatofocus.ui.ProfileScreen
 import com.example.tomatofocus.ui.StatsScreen
 import com.example.tomatofocus.ui.TimerScreen
 import com.example.tomatofocus.ui.theme.TomatoTheme
+import com.example.tomatofocus.ui.ProfileScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -115,6 +128,7 @@ class MainActivity : ComponentActivity() {
             }
 
             TomatoTheme(
+                darkTheme = false,
                 dynamicPrimary = paletteColors?.first,
                 dynamicSecondary = paletteColors?.second
             ) {
@@ -166,7 +180,7 @@ fun AppRoot(tabRequest: StateFlow<TabRequest?>) {
     var loggedIn by remember { mutableStateOf(AuthManager.isLoggedIn) }
     if (!loggedIn) {
         // 登录 / 注册页固定使用品牌番茄色，不跟随自定义背景取色
-        TomatoTheme(dynamicPrimary = null, dynamicSecondary = null) {
+        TomatoTheme(darkTheme = false, dynamicPrimary = null, dynamicSecondary = null) {
             AuthScreen(onLoggedIn = { loggedIn = true })
         }
         return
@@ -198,20 +212,49 @@ fun AppRoot(tabRequest: StateFlow<TabRequest?>) {
         }
     }
 
+    // 纸感版：不使用 Haze
+
     Scaffold(bottomBar = {
-        NavigationBar {
-            tabs.forEachIndexed { i, (icon, label) ->
-                NavigationBarItem(
-                    selected = tab == i,
-                    onClick = { tab = i },
-                    icon = { Icon(icon, contentDescription = label) },
-                    label = { Text(label, fontSize = 10.sp) }
+        // Zine 版式底栏：平贴纸面 + 顶部极细装订线，选中态番茄红
+        Surface(
+            color = Calm.CreamBg,
+            contentColor = Calm.Ink,
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+        ) {
+            Column {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(Calm.CardBorder)
                 )
+                NavigationBar(
+                    containerColor = Color.Transparent,
+                    windowInsets = WindowInsets(0, 0, 0, 0)
+                ) {
+                    tabs.forEachIndexed { i, (icon, label) ->
+                        NavigationBarItem(
+                            selected = tab == i,
+                            onClick = { tab = i },
+                            icon = { Icon(icon, contentDescription = label) },
+                            label = { Text(label, fontSize = 12.sp, letterSpacing = 1.sp) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Calm.Tomato,
+                                selectedTextColor = Calm.Tomato,
+                                indicatorColor = Color.Transparent,
+                                unselectedIconColor = Calm.Muted,
+                                unselectedTextColor = Calm.Muted
+                            )
+                        )
+                    }
+                }
             }
         }
     }) { padding ->
         Box(Modifier.padding(padding)) {
-            PaperBackdrop(imageUri = bgUri)
+            CalmAppBackdrop(imageUri = bgUri)
             if (showAdmin && AuthManager.isAdmin) {
                 AdminScreen(onBack = { showAdmin = false })
             } else when (tab) {

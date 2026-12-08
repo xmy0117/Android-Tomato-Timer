@@ -3,8 +3,8 @@ package com.example.tomatofocus.ui
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,14 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,8 +34,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -128,16 +121,15 @@ private fun FlowerGate(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 5.sp,
-                color = Color(0xFFC23B22)
+                color = Calm.Tomato
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(14.dp))
             Text(
                 "一颗番茄，一段专注",
-                fontSize = 13.sp,
-                letterSpacing = 0.5.sp,
-                color = Color(0xFF6B5B50)
+                style = CalmSerifItalic,
+                fontSize = 16.sp
             )
-            Spacer(Modifier.height(46.dp))
+            Spacer(Modifier.height(48.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 FlowerChoice(
@@ -156,11 +148,12 @@ private fun FlowerGate(
                 )
             }
 
-            Spacer(Modifier.height(42.dp))
+            Spacer(Modifier.height(44.dp))
             Text(
                 "轻点一朵番茄花开始",
                 fontSize = 12.sp,
-                color = Color(0xFF6B5B50).copy(alpha = 0.6f)
+                color = Calm.Muted.copy(alpha = 0.7f),
+                letterSpacing = 1.sp
             )
         }
     }
@@ -206,7 +199,7 @@ private fun FlowerChoice(
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 2.sp,
-            color = Color(0xFF2B211C),
+            color = Calm.Ink,
             modifier = Modifier.graphicsLayer { alpha = bloom }
         )
         Spacer(Modifier.height(2.dp))
@@ -214,7 +207,7 @@ private fun FlowerChoice(
             caption,
             fontSize = 11.sp,
             letterSpacing = 0.5.sp,
-            color = Color(0xFF6B5B50).copy(alpha = 0.75f),
+            color = Calm.Muted.copy(alpha = 0.85f),
             modifier = Modifier.graphicsLayer { alpha = bloom }
         )
     }
@@ -228,49 +221,23 @@ private fun LoginScreen(onLoggedIn: () -> Unit, onGoRegister: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
 
     AuthScaffold(title = "登录", subtitle = "专注，从一颗番茄开始") {
-        OutlinedTextField(
+        CalmTextField(
             value = username,
             onValueChange = { username = it; error = null },
-            label = { Text("用户名") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = Color.White.copy(alpha = 0.40f),
-                focusedContainerColor = Color.White.copy(alpha = 0.62f),
-                unfocusedBorderColor = Color.White.copy(alpha = 0.80f),
-                focusedBorderColor = Color(0xFFC23B22),
-                unfocusedLabelColor = Color(0xFF6B5B50)
-            )
+            label = "用户名",
+            leadingIcon = Icons.Outlined.Person,
+            isError = error != null
         )
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
+        CalmPasswordField(
             value = password,
             onValueChange = { password = it; error = null },
-            label = { Text("密码") },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = Color.White.copy(alpha = 0.40f),
-                focusedContainerColor = Color.White.copy(alpha = 0.62f),
-                unfocusedBorderColor = Color.White.copy(alpha = 0.80f),
-                focusedBorderColor = Color(0xFFC23B22),
-                unfocusedLabelColor = Color(0xFF6B5B50)
-            )
+            label = "密码",
+            isError = error != null
         )
-        if (error != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                error!!,
-                color = MaterialTheme.colorScheme.error,
-                fontSize = 13.sp
-            )
-        }
-        Spacer(Modifier.height(20.dp))
-        Button(
+        AuthError(error)
+        Spacer(Modifier.height(4.dp))
+        CalmPrimaryButton(
+            text = "登录",
             onClick = {
                 when (val r = AuthManager.login(username, password)) {
                     is AuthManager.AuthResult.Success -> {
@@ -279,14 +246,9 @@ private fun LoginScreen(onLoggedIn: () -> Unit, onGoRegister: () -> Unit) {
                     }
                     is AuthManager.AuthResult.Failure -> error = r.message
                 }
-            },
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(14.dp)
-        ) { Text("登录", fontSize = 16.sp) }
-        Spacer(Modifier.height(8.dp))
-        TextButton(onClick = onGoRegister, modifier = Modifier.fillMaxWidth()) {
-            Text("还没有账号？去注册")
-        }
+            }
+        )
+        CalmTextButton(text = "还没有账号？去注册", onClick = onGoRegister)
     }
 }
 
@@ -299,71 +261,33 @@ private fun RegisterScreen(onRegistered: () -> Unit, onGoLogin: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
 
     AuthScaffold(title = "注册", subtitle = "创建你的专注账户") {
-        OutlinedTextField(
+        CalmTextField(
             value = username,
             onValueChange = { username = it; error = null },
-            label = { Text("用户名（3-20 字符）") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = Color.White.copy(alpha = 0.40f),
-                focusedContainerColor = Color.White.copy(alpha = 0.62f),
-                unfocusedBorderColor = Color.White.copy(alpha = 0.80f),
-                focusedBorderColor = Color(0xFFC23B22),
-                unfocusedLabelColor = Color(0xFF6B5B50)
-            )
+            label = "用户名（3-20 字符）",
+            leadingIcon = Icons.Outlined.Person,
+            isError = error != null
         )
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
+        CalmPasswordField(
             value = password,
             onValueChange = { password = it; error = null },
-            label = { Text("密码（至少 6 位）") },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = Color.White.copy(alpha = 0.40f),
-                focusedContainerColor = Color.White.copy(alpha = 0.62f),
-                unfocusedBorderColor = Color.White.copy(alpha = 0.80f),
-                focusedBorderColor = Color(0xFFC23B22),
-                unfocusedLabelColor = Color(0xFF6B5B50)
-            )
+            label = "密码（至少 6 位）",
+            isError = error != null
         )
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
+        CalmPasswordField(
             value = confirm,
             onValueChange = { confirm = it; error = null },
-            label = { Text("确认密码") },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = Color.White.copy(alpha = 0.40f),
-                focusedContainerColor = Color.White.copy(alpha = 0.62f),
-                unfocusedBorderColor = Color.White.copy(alpha = 0.80f),
-                focusedBorderColor = Color(0xFFC23B22),
-                unfocusedLabelColor = Color(0xFF6B5B50)
-            )
+            label = "确认密码",
+            isError = error != null
         )
-        if (error != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                error!!,
-                color = MaterialTheme.colorScheme.error,
-                fontSize = 13.sp
-            )
-        }
-        Spacer(Modifier.height(20.dp))
-        Button(
+        AuthError(error)
+        Spacer(Modifier.height(4.dp))
+        CalmPrimaryButton(
+            text = "注册",
             onClick = {
                 if (password != confirm) {
                     error = "两次密码不一致"
-                    return@Button
+                    return@CalmPrimaryButton
                 }
                 when (val r = AuthManager.register(username, password)) {
                     is AuthManager.AuthResult.Success -> {
@@ -378,18 +302,36 @@ private fun RegisterScreen(onRegistered: () -> Unit, onGoLogin: () -> Unit) {
                     }
                     is AuthManager.AuthResult.Failure -> error = r.message
                 }
-            },
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(14.dp)
-        ) { Text("注册", fontSize = 16.sp) }
-        Spacer(Modifier.height(8.dp))
-        TextButton(onClick = onGoLogin, modifier = Modifier.fillMaxWidth()) {
-            Text("已有账号？去登录")
-        }
+            }
+        )
+        CalmTextButton(text = "已有账号？去登录", onClick = onGoLogin)
     }
 }
 
-/** 登录/注册共用的布局容器（透明玻璃表单 + 真实番茄生长背景） */
+/** 错误提示：番茄红小圆点 + 文字 */
+@Composable
+private fun AuthError(message: String?) {
+    if (message == null) return
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier
+                .size(6.dp)
+                .background(Calm.Tomato, RoundedCornerShape(50))
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            message,
+            color = Color(0xFFB3261E),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+/** 登录/注册共用的布局容器：玻璃卡片 + 衬线标题 + 番茄生长背景 */
 @Composable
 private fun AuthScaffold(
     title: String,
@@ -409,33 +351,27 @@ private fun AuthScaffold(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 5.sp,
-                color = Color(0xFFC23B22)
+                color = Calm.Tomato
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             Text(
                 title,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Light,
-                letterSpacing = 2.sp,
-                color = Color(0xFF2B211C)
+                style = CalmSerifHeadline,
+                fontSize = 40.sp
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 subtitle,
-                fontSize = 13.sp,
-                letterSpacing = 0.5.sp,
-                color = Color(0xFF6B5B50),
+                style = CalmSerifItalic,
+                fontSize = 15.sp,
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(30.dp))
-            // 轻薄玻璃卡片：更透亮，让背景自然透出
-            Surface(
-                shape = RoundedCornerShape(26.dp),
-                color = Color.White.copy(alpha = 0.52f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.72f)),
-                shadowElevation = 6.dp
-            ) {
-                Column(Modifier.padding(22.dp)) { content() }
+            CalmCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) { content() }
             }
         }
     }

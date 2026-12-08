@@ -17,12 +17,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -73,9 +71,10 @@ fun AlarmScreen(modifier: Modifier = Modifier) {
             Spacer(Modifier.height(12.dp))
 
             if (!canExact) {
-                Card(
-                    Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                CalmCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    cornerRadius = 20.dp
                 ) {
                     Row(
                         Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
@@ -103,9 +102,9 @@ fun AlarmScreen(modifier: Modifier = Modifier) {
             }
 
             if (alarms.isEmpty()) {
-                Card(
-                    Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                CalmCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = 20.dp
                 ) {
                     Column(
                         Modifier.fillMaxWidth().padding(vertical = 28.dp),
@@ -123,9 +122,9 @@ fun AlarmScreen(modifier: Modifier = Modifier) {
                 }
             } else {
                 alarms.forEach { a ->
-                    Card(
-                        Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    CalmCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        cornerRadius = 20.dp
                     ) {
                         Row(
                             Modifier.padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
@@ -201,34 +200,30 @@ private fun AddAlarmDialog(onDismiss: () -> Unit, onAdd: (AlarmItem) -> Unit) {
     val tp = rememberTimePickerState(initialHour = 8, initialMinute = 0, is24Hour = true)
     var label by remember { mutableStateOf("") }
 
-    AlertDialog(
+    CalmDialog(
         onDismissRequest = onDismiss,
-        title = { Text("新建学习闹钟") },
-        text = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                TimePicker(state = tp)
-                OutlinedTextField(
-                    value = label,
-                    onValueChange = { label = it },
-                    label = { Text("备注（如：早晨背单词）") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+        title = "新建学习闹钟",
+        confirmText = "保存",
+        onConfirm = {
+            onAdd(
+                AlarmItem(
+                    id = System.currentTimeMillis(),
+                    hour = tp.hour,
+                    minute = tp.minute,
+                    label = label.trim(),
+                    enabled = true
                 )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onAdd(
-                    AlarmItem(
-                        id = System.currentTimeMillis(),
-                        hour = tp.hour,
-                        minute = tp.minute,
-                        label = label.trim(),
-                        enabled = true
-                    )
-                )
-            }) { Text("保存") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } }
-    )
+            )
+        }
+    ) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            TimePicker(state = tp)
+        }
+        Spacer(Modifier.height(12.dp))
+        CalmTextField(
+            value = label,
+            onValueChange = { label = it },
+            label = "备注（如：早晨背单词）"
+        )
+    }
 }

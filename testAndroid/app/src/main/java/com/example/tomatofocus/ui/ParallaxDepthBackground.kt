@@ -87,7 +87,7 @@ fun TomatoGrowthBackground(
                 brush = Brush.radialGradient(
                     center = Offset(cx, cy),
                     radius = size.minDimension * 0.4f,
-                    colorStops = arrayOf(0f to Color(0x66F6C0B0), 1f to Color.Transparent)
+                    colorStops = arrayOf(0f to Color(0x55EE8980), 1f to Color.Transparent)
                 ),
                 center = Offset(cx, cy),
                 radius = size.minDimension * 0.4f
@@ -165,12 +165,38 @@ fun rememberGrainBrush(seed: Int = 12345): Brush {
     }
 }
 
+/** Zine 纸感主背景：平色纸场（不用渐变）+ 细颗粒印刷质感 */
+@Composable
+private fun LiquidGlassBackdrop(modifier: Modifier = Modifier) {
+    val grain = rememberGrainBrush(seed = 21)
+    Box(modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(Color(0xFFF1EBDD))
+            drawRect(brush = grain, alpha = 0.55f)
+        }
+    }
+}
+
 /** 应用背景：有自定义图片时铺图 + 奶油遮罩，否则用默认纸感背景 */
 @Composable
 fun PaperBackdrop(modifier: Modifier = Modifier, imageUri: String? = null) {
     if (imageUri.isNullOrBlank()) {
         DefaultPaperBackdrop(modifier)
     } else {
+        CustomImageBackdrop(modifier, imageUri)
+    }
+}
+
+/**
+ * 应用内主背景：近白 Liquid Glass 底 + 柔和色块。
+ * 有自定义图片时铺图并加浅色遮罩；登录 / 注册 / 启动页走 [DefaultPaperBackdrop]，同样为浅色玻璃底。
+ */
+@Composable
+fun CalmAppBackdrop(modifier: Modifier = Modifier, imageUri: String? = null) {
+    if (imageUri.isNullOrBlank()) {
+        LiquidGlassBackdrop(modifier)
+    } else {
+        // 自定义图片：铺图 + 浅色遮罩，保证深色文字可读
         CustomImageBackdrop(modifier, imageUri)
     }
 }
@@ -210,7 +236,7 @@ private fun CustomImageBackdrop(modifier: Modifier = Modifier, imageUri: String)
         Box(
             Modifier
                 .fillMaxSize()
-                .background(if (bmp != null) Color.Transparent else Color(0xFFFDFCFA))
+                .background(if (bmp != null) Color.Transparent else Calm.CreamBg)
         ) {
             bmp?.let {
                 Image(
@@ -221,74 +247,21 @@ private fun CustomImageBackdrop(modifier: Modifier = Modifier, imageUri: String)
                 )
             }
         }
-        // 轻遮罩：仅保证文字可读，尽量保留背景图的清透感
+        // 浅色遮罩：抬亮背景图，保证深色文字可读并融入浅色玻璃主题
         Canvas(Modifier.fillMaxSize()) {
             drawRect(
                 brush = Brush.verticalGradient(
-                    0f to Color(0xFFFDFCFA).copy(alpha = 0.14f),
-                    0.5f to Color(0xFFFDFCFA).copy(alpha = 0.20f),
-                    1f to Color(0xFFF1EDE2).copy(alpha = 0.30f)
+                    0f to Color(0xFFFCFBF9).copy(alpha = 0.55f),
+                    0.5f to Color(0xFFF7F4EF).copy(alpha = 0.50f),
+                    1f to Color(0xFFF2EEE8).copy(alpha = 0.62f)
                 )
             )
         }
     }
 }
 
-/** 奶油纸感背景 */
+/** 默认背景：与应用内一致的 Liquid Glass 浅色背景（登录 / 注册 / 启动页共用） */
 @Composable
 private fun DefaultPaperBackdrop(modifier: Modifier = Modifier) {
-    val ctx = LocalContext.current
-    val decoBmp = remember {
-        runCatching {
-            ctx.resources.openRawResource(R.drawable.tomato_deco).use {
-                android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap()
-            }
-        }.getOrNull()
-    }
-    // 颗粒噪点预渲染成 256x256 贴图，平铺绘制；避免每帧画数万个圆点
-    val grainBrush = rememberGrainBrush()
-
-    Box(modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawRect(
-                brush = Brush.verticalGradient(
-                    0f to Color(0xFFFDFCFA),
-                    0.55f to Color(0xFFF7F4EC),
-                    1f to Color(0xFFF1EDE2)
-                )
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    center = Offset(size.width * 0.5f, size.height * 0.45f),
-                    radius = size.minDimension * 0.75f,
-                    colorStops = arrayOf(0f to Color.Transparent, 0.75f to Color.Transparent, 1f to Color(0x143A2E24))
-                ),
-                center = Offset(size.width * 0.5f, size.height * 0.45f),
-                radius = size.minDimension * 0.75f
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    center = Offset(size.width * 0.25f, size.height * 0.2f),
-                    radius = size.minDimension * 0.3f,
-                    colorStops = arrayOf(0f to Color(0x55F6C0B0), 1f to Color.Transparent)
-                ),
-                center = Offset(size.width * 0.25f, size.height * 0.2f),
-                radius = size.minDimension * 0.3f
-            )
-            drawRect(brush = grainBrush)
-        }
-        // 水印番茄用 Image Composable 叠在右下角，避开 Canvas drawImage 版本差异
-        decoBmp?.let { bmp ->
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
-                Image(
-                    bitmap = bmp,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(110.dp)
-                        .graphicsLayer { alpha = 0.10f },
-                    contentScale = ContentScale.Fit
-                )
-            }
-        }
-    }
+    LiquidGlassBackdrop(modifier)
 }

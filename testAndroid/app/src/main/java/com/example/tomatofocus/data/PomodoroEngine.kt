@@ -87,14 +87,29 @@ object PomodoroEngine {
 
     fun toggle() = if (_state.value.running) pause() else start()
 
-    /** 放弃当前阶段，直接进入下一阶段（不记录、不计番茄） */
+    /** 放弃当前阶段：已专注的时长照常记录，但不计为一个完整番茄 */
     fun skip() {
         ticker?.cancel()
+        recordPartialFocus()
         goToNext(_state.value.type, record = false)
     }
 
-    /** 回到当前阶段起点 */
-    fun reset() = prepare(_state.value.type)
+    /** 回到当前阶段起点：已专注的时长照常记录 */
+    fun reset() {
+        recordPartialFocus()
+        prepare(_state.value.type)
+    }
+
+    /** 记录本轮已专注的整分钟数（不足 1 分钟不记） */
+    private fun recordPartialFocus() {
+        val s = _state.value
+        if (s.type != SessionType.FOCUS) return
+        val mins = (s.totalSec - s.remainingSec) / 60
+        if (mins > 0) {
+            Store.addFocusSession(mins)
+            _state.update { it.copy(version = it.version + 1) }
+        }
+    }
 
     /** 退出登录时彻底停止：取消计时、复位到初始专注阶段并清空本轮计数 */
     fun stopAndReset() {
